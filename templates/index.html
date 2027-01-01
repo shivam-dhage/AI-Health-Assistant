@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Health Assistant</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">✚ AI Health Assistant</div>
+    <span>SDG 3 · Good Health & Well-being</span>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">YOUR WELLNESS COMPANION</p>
+        <h1>Take care of your health, one step at a time.</h1>
+        <p>Ask general health questions and keep your medicine schedule organised.</p>
+      </div>
+      <div class="hero-icon">♥</div>
+    </section>
+
+    <div class="grid">
+      <section class="card">
+        <div class="section-heading">
+          <div><p class="eyebrow">NLP CHATBOT</p><h2>Ask a health question</h2></div>
+          <span class="pill">AI Assistant</span>
+        </div>
+        <form action="{{ url_for('chat') }}" method="post">
+          <label for="question">Your question</label>
+          <textarea id="question" name="question" rows="3" placeholder="Example: Why is sleep important?">{{ question }}</textarea>
+          <button type="submit">Ask Assistant</button>
+        </form>
+        {% if chat_answer %}
+          <div class="answer"><strong>Assistant response</strong><p>{{ chat_answer }}</p></div>
+        {% endif %}
+        <p class="small-note">This educational chatbot provides general information only. It is not a doctor.</p>
+      </section>
+
+      <section class="card">
+        <div class="section-heading">
+          <div><p class="eyebrow">DAILY ORGANISATION</p><h2>Add medicine reminder</h2></div>
+          <span class="pill green">Reminder</span>
+        </div>
+        <form action="{{ url_for('add_reminder') }}" method="post">
+          <label for="medicine">Medicine name</label>
+          <input id="medicine" name="medicine" required placeholder="Enter medicine name">
+          <label for="dosage">Dosage / notes (as prescribed)</label>
+          <input id="dosage" name="dosage" placeholder="Example: As prescribed">
+          <div class="two-col">
+            <div><label for="reminder_date">Date</label><input id="reminder_date" name="reminder_date" type="date" min="{{ today }}" required></div>
+            <div><label for="reminder_time">Time</label><input id="reminder_time" name="reminder_time" type="time" required></div>
+          </div>
+          <button type="submit">Save Reminder</button>
+        </form>
+      </section>
+    </div>
+
+    <section class="card reminders">
+      <div class="section-heading">
+        <div><p class="eyebrow">YOUR SCHEDULE</p><h2>Medicine reminders</h2></div>
+        <span class="count">{{ reminders|length }} saved</span>
+      </div>
+      {% if reminders %}
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Medicine</th><th>Dosage / Notes</th><th>Date</th><th>Time</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>
+              {% for item in reminders %}
+              <tr>
+                <td>{{ item.medicine }}</td><td>{{ item.dosage or '-' }}</td>
+                <td>{{ item.reminder_date }}</td><td>{{ item.reminder_time }}</td>
+                <td><span class="status {{ 'taken' if item.status == 'Taken' else 'pending' }}">{{ item.status }}</span></td>
+                <td class="actions">
+                  <form action="{{ url_for('toggle_reminder', reminder_id=item.id) }}" method="post"><button class="secondary" type="submit">{{ 'Mark pending' if item.status == 'Taken' else 'Mark taken' }}</button></form>
+                  <form action="{{ url_for('delete_reminder', reminder_id=item.id) }}" method="post"><button class="danger" type="submit">Delete</button></form>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty">No reminders yet. Add your first medicine reminder above.</div>
+      {% endif %}
+    </section>
+
+    <section class="notice"><strong>Health and safety note:</strong> This project is for educational and organisational purposes. It does not diagnose conditions, recommend medicines or change prescribed doses. For medical concerns, consult a qualified healthcare professional. For emergencies, seek urgent help.</section>
+    <footer>AI Health Assistant · Student Capstone Project · SDG 3</footer>
+  </main>
+</body>
+</html>
